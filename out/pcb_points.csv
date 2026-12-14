@@ -1,0 +1,16 @@
+﻿name,x_mm,y_mm,drill_mm,note
+MH1,3.8,4.2,2.4,M2 clearance; keep dia 7 clear of copper on the top
+MH2,42.2,4.2,2.4,M2 clearance; keep dia 7 clear of copper on the top
+MH3,3.8,43.0,2.4,M2 clearance; keep dia 7 clear of copper on the top
+MH4,41.5,27.0,2.4,M2 clearance; keep dia 7 clear of copper on the top
+KEY_L,12.0,15.5,,6x6x2.5 tact center
+KEY_M,24.0,15.5,,6x6x2.5 tact center
+KEY_R,36.0,15.5,,6x6x2.5 tact center
+USB,24,0,,USB-C on the Y=0 edge, short mid-mount, body stays below Y=7
+SCREEN,24.0,37.5,,landscape 1.14in glass 31.0 x 17.6
+FPC,24.0,26.0,,8-pin 0.5 mm ZIF, fold the tail toward the keys
+PIN1,11.0,37.5,2.1,spacer pin
+PIN2,37.0,37.5,2.1,spacer pin
+ANT_X0,32.0,49.0,,antenna keepout corner
+ANT_X1,46.0,56.0,,antenna keepout opposite corner
+BATT,14,22,,battery corner, opposite is 33,40, thickness <= 3.2
