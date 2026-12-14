@@ -14,6 +14,7 @@ from build123d import (
     BuildPart,
     BuildSketch,
     Circle,
+    Color,
     Compound,
     Plane,
     Pos,
@@ -302,6 +303,12 @@ FPC 朝按键方向折，座子放在 ({FPC[0]:.0f}, {FPC[1]:.0f})，8P 0.5 mm �
     path.write_text(text, encoding="utf-8-sig")
 
 
+def paint(part, color, name):
+    part.color = Color(color)
+    part.label = name
+    return part
+
+
 def export_both(part, name):
     STAGE.mkdir(parents=True, exist_ok=True)
     staged = STAGE / f"{name}.stl"
@@ -375,7 +382,7 @@ def render_iso(path, parts):
     light = np.array([0.25, -0.4, 0.85])
     light = light / np.linalg.norm(light)
     for part, color in parts:
-        verts, faces = part.tessellate(0.12)
+        verts, faces = part.tessellate(0.05)
         pts = np.array([(v.X, v.Y, v.Z) for v in verts])
         tri = np.array(faces, dtype=int)
         polys = pts[tri]
@@ -418,6 +425,12 @@ def main():
     center = make_center_cap()
     spacer = make_spacer()
     pcb = make_pcb()
+    paint(back, "#355070", "后盖")
+    paint(front, "#c7c2b8", "前面板")
+    paint(pcb, "#2f9e44", "电路板")
+    paint(spacer, "#e6a817", "屏幕垫块")
+    paint(side, "#6d7278", "侧键")
+    paint(center, "#d01218", "中键")
 
     export_both(back, "01_back_cover")
     export_both(front, "02_front_face")
@@ -426,11 +439,20 @@ def main():
     export_both(spacer, "05_screen_spacer")
 
     scx, scy = sx(SCREEN[0]), sy(SCREEN[1])
-    spacer_assy = Pos(scx, scy, PCB_TOP) * spacer
+    spacer_assy = paint(Pos(scx, scy, PCB_TOP) * spacer, "#e6a817", "屏幕垫块")
     # head underside of the cap sits on the 0.38 mm well floor
     cap_z = 12.22 - 3.0
-    keys = [Pos(sx(x), sy(y), cap_z) * (center if i == 1 else side) for i, (x, y) in enumerate(BUTTONS)]
-    export_step(Compound(children=[back, front, pcb, spacer_assy, *keys]), str(OUT / "assembly.step"))
+    key_style = (("#6d7278", "左键"), ("#d01218", "中键"), ("#9aa0a6", "右键"))
+    keys = []
+    for i, (x, y) in enumerate(BUTTONS):
+        body = center if i == 1 else side
+        color, name = key_style[i]
+        keys.append(paint(Pos(sx(x), sy(y), cap_z) * body, color, name))
+    assembly = Compound(
+        children=[back, front, pcb, spacer_assy, *keys],
+        label="遥控器",
+    )
+    export_step(assembly, str(OUT / "assembly.step"))
     write_dxf(OUT / "board_outline.dxf")
     write_csv(OUT / "pcb_points.csv")
     write_notes(OUT / "说明.txt")
@@ -439,11 +461,13 @@ def main():
         render_iso(
             OUT / "hero.png",
             [
-                (back, (0.10, 0.10, 0.11)),
-                (front, (0.16, 0.16, 0.17)),
-                (keys[0], (0.28, 0.28, 0.30)),
-                (keys[1], (0.78, 0.09, 0.11)),
-                (keys[2], (0.28, 0.28, 0.30)),
+                (back, (0.21, 0.31, 0.44)),
+                (front, (0.78, 0.76, 0.72)),
+                (pcb, (0.18, 0.62, 0.27)),
+                (spacer_assy, (0.90, 0.66, 0.09)),
+                (keys[0], (0.43, 0.45, 0.47)),
+                (keys[1], (0.82, 0.07, 0.09)),
+                (keys[2], (0.60, 0.63, 0.65)),
             ],
         )
     except Exception as exc:
